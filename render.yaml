@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: bilimplay-server
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: KASPI_PHONE
+        sync: false
+      - key: KASPI_NAME
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ADMIN_CHAT_ID
+        sync: false
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: SERVER_URL
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+
+  - type: worker
+    name: bilimplay-bot
+    env: node
+    buildCommand: npm install
+    startCommand: node bot.js
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ADMIN_CHAT_ID
+        sync: false
+      - key: SERVER_URL
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false

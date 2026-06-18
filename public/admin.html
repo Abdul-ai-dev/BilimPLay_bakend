@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BilimPlay Admin</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#0F0A1E;color:#E8E0FF;min-height:100vh}
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-box{background:rgba(255,255,255,.06);border:1px solid rgba(124,77,255,.3);border-radius:20px;padding:36px 28px;width:100%;max-width:360px;text-align:center}
+.logo{font-size:32px;margin-bottom:8px}
+h1{font-size:20px;font-weight:700;color:#C4B5FD;margin-bottom:4px}
+.sub{font-size:12px;color:#7870A8;margin-bottom:24px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(124,77,255,.25);background:rgba(255,255,255,.07);color:#E8E0FF;font-size:14px;font-family:inherit;outline:none;margin-bottom:10px;transition:.2s}
+input:focus{border-color:#7C4DFF}
+input::placeholder{color:#7870A8}
+button{width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#9C6FFF,#7C4DFF);color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+button:hover{opacity:.9;transform:translateY(-1px)}
+.err{color:#FF5252;font-size:12px;margin-top:8px}
+/* DASHBOARD */
+.dash{display:none;padding:16px}
+.dash.on{display:block}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding:12px 16px;background:rgba(255,255,255,.05);border-radius:14px;border:1px solid rgba(124,77,255,.2)}
+.top-logo{font-size:15px;font-weight:700;color:#C4B5FD}
+.top-right{display:flex;gap:8px;align-items:center}
+.badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(124,77,255,.2);color:#C4B5FD}
+.logout-btn{padding:6px 14px;border-radius:999px;border:1px solid rgba(255,82,82,.3);background:rgba(255,82,82,.1);color:#FF8A8A;font-size:11px;font-weight:700;cursor:pointer}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat-card{background:rgba(255,255,255,.05);border:1px solid rgba(124,77,255,.2);border-radius:14px;padding:14px;text-align:center}
+.stat-n{font-size:24px;font-weight:700;color:#9C6FFF}
+.stat-l{font-size:10px;color:#7870A8;margin-top:3px;font-weight:600}
+/* Filters */
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filter-btn{padding:6px 14px;border-radius:999px;border:1px solid rgba(124,77,255,.25);background:transparent;color:#7870A8;font-size:11px;font-weight:700;cursor:pointer;transition:.2s}
+.filter-btn.on{background:rgba(124,77,255,.2);color:#C4B5FD;border-color:rgba(124,77,255,.5)}
+/* Orders table */
+.orders-list{display:flex;flex-direction:column;gap:8px}
+.order-card{background:rgba(255,255,255,.04);border:1px solid rgba(124,77,255,.15);border-radius:14px;padding:14px;transition:.2s}
+.order-card:hover{border-color:rgba(124,77,255,.4)}
+.order-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.order-id{font-size:13px;font-weight:700;color:#C4B5FD}
+.order-status{padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700}
+.status-pending{background:rgba(255,184,0,.15);color:#FFB800}
+.status-paid{background:rgba(0,196,140,.15);color:#00C48C}
+.status-cancelled{background:rgba(255,82,82,.15);color:#FF5252}
+.order-info{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.order-field{font-size:11px;color:#7870A8}
+.order-field span{color:#E8E0FF;font-weight:600}
+.order-actions{display:flex;gap:7px}
+.confirm-btn{flex:1;padding:8px;border-radius:10px;border:none;background:linear-gradient(135deg,#00D8A0,#00C48C);color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.confirm-btn:hover{opacity:.9}
+.confirm-btn:disabled{opacity:.4;cursor:not-allowed}
+.cancel-btn{flex:1;padding:8px;border-radius:10px;border:1px solid rgba(255,82,82,.3);background:rgba(255,82,82,.1);color:#FF8A8A;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.cancel-btn:hover{background:rgba(255,82,82,.2)}
+.kaspi-code{font-family:monospace;font-size:13px;background:rgba(124,77,255,.15);padding:3px 8px;border-radius:6px;color:#C4B5FD;cursor:pointer}
+.kaspi-code:hover{background:rgba(124,77,255,.3)}
+/* Toast */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:rgba(22,10,64,.95);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:.3s;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;padding:40px;color:#7870A8}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.refresh-btn{padding:8px 18px;border-radius:10px;border:1px solid rgba(124,77,255,.3);background:rgba(124,77,255,.1);color:#C4B5FD;font-size:12px;font-weight:700;cursor:pointer;transition:.2s}
+.refresh-btn:hover{background:rgba(124,77,255,.2)}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="logo">🎓</div>
+    <h1>BilimPlay Admin</h1>
+    <div class="sub">Панель управления заказами</div>
+    <input type="password" id="secretInp" placeholder="Введи admin пароль" onkeydown="if(event.key==='Enter')login()">
+    <button onclick="login()">Войти в панель</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dashboard">
+  <div class="top-bar">
+    <div class="top-logo">🎓 BilimPlay Admin</div>
+    <div class="top-right">
+      <span class="badge" id="liveBadge">● LIVE</span>
+      <button class="refresh-btn" onclick="loadAll()">🔄 Обновить</button>
+      <button class="logout-btn" onclick="doLogout()">Выйти</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card"><div class="stat-n" id="sUsers">—</div><div class="stat-l">👥 Пользователей</div></div>
+    <div class="stat-card"><div class="stat-n" id="sPaid">—</div><div class="stat-l">✅ Оплачено</div></div>
+    <div class="stat-card"><div class="stat-n" id="sPending">—</div><div class="stat-l">⏳ Ожидают</div></div>
+    <div class="stat-card"><div class="stat-n" id="sRevenue">—</div><div class="stat-l">💰 Доход ₸</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="filter-btn on" onclick="filterOrders('all',this)">Все</button>
+    <button class="filter-btn" onclick="filterOrders('pending',this)">⏳ Ожидают</button>
+    <button class="filter-btn" onclick="filterOrders('paid',this)">✅ Оплачены</button>
+    <button class="filter-btn" onclick="filterOrders('cancelled',this)">❌ Отклонены</button>
+  </div>
+
+  <div class="orders-list" id="ordersList"></div>
+</div>
+
+<script>
+const API = window.location.origin;
+let adminSecret = '';
+let allOrders = [];
+let currentFilter = 'all';
+
+function toast(msg, dur=2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), dur);
+}
+
+function login() {
+  const s = document.getElementById('secretInp').value.trim();
+  if (!s) { document.getElementById('loginErr').textContent = 'Введи пароль'; return; }
+  adminSecret = s;
+  // Test the secret
+  fetch(API + '/api/admin/stats', { headers: { 'x-admin-secret': s } })
+    .then(r => r.json())
+    .then(d => {
+      if (d.error) { document.getElementById('loginErr').textContent = 'Неверный пароль'; adminSecret=''; return; }
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').classList.add('on');
+      loadAll();
+      setInterval(loadAll, 30000); // auto-refresh every 30s
+    })
+    .catch(() => { document.getElementById('loginErr').textContent = 'Ошибка соединения с сервером'; adminSecret=''; });
+}
+
+function doLogout() { adminSecret=''; location.reload(); }
+
+async function loadAll() {
+  await Promise.all([loadStats(), loadOrders()]);
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch(API + '/api/admin/stats', { headers: { 'x-admin-secret': adminSecret } });
+    const d = await r.json();
+    document.getElementById('sUsers').textContent   = d.totalUsers || 0;
+    document.getElementById('sPaid').textContent    = d.paidCount || 0;
+    document.getElementById('sPending').textContent = d.pendingCount || 0;
+    document.getElementById('sRevenue').textContent = (d.totalRevenue || 0).toLocaleString() + '₸';
+  } catch {}
+}
+
+async function loadOrders() {
+  try {
+    const r = await fetch(API + '/api/admin/orders', { headers: { 'x-admin-secret': adminSecret } });
+    const d = await r.json();
+    allOrders = d.orders || [];
+    renderOrders();
+  } catch {}
+}
+
+function filterOrders(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderOrders();
+}
+
+function renderOrders() {
+  const filtered = currentFilter === 'all' ? allOrders : allOrders.filter(o => o.status === currentFilter);
+  const el = document.getElementById('ordersList');
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div>Заказов нет</div></div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(o => `
+    <div class="order-card" id="order-${o.orderId}">
+      <div class="order-top">
+        <div class="order-id">#${o.orderId}</div>
+        <div class="order-status status-${o.status}">
+          ${o.status==='pending'?'⏳ Ожидает':o.status==='paid'?'✅ Оплачен':'❌ Отклонён'}
+        </div>
+      </div>
+      <div class="order-info">
+        <div class="order-field">👤 <span>${o.user?.name||'—'} (${o.user?.email||'—'})</span></div>
+        <div class="order-field">📦 <span>${o.productLabel}</span></div>
+        <div class="order-field">💰 <span>${o.price}₸</span></div>
+        <div class="order-field">📅 <span>${new Date(o.createdAt).toLocaleString('ru')}</span></div>
+        <div class="order-field">📝 Kaspi код: <span class="kaspi-code" onclick="copy('${o.kaspiComment}')">${o.kaspiComment}</span></div>
+        ${o.paidAt ? `<div class="order-field">✅ Оплачен: <span>${new Date(o.paidAt).toLocaleString('ru')}</span></div>` : ''}
+      </div>
+      ${o.status==='pending' ? `
+      <div class="order-actions">
+        <button class="confirm-btn" onclick="confirmOrder('${o.orderId}',this)">✅ Подтвердить — начислить товар</button>
+        <button class="cancel-btn" onclick="cancelOrder('${o.orderId}',this)">❌ Отклонить</button>
+      </div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function confirmOrder(orderId, btn) {
+  if (!confirm('Подтвердить заказ #' + orderId + '?\nТовар будет начислен пользователю!')) return;
+  btn.disabled = true; btn.textContent = '⏳ Обрабатываем…';
+  try {
+    const r = await fetch(API + '/api/admin/confirm/' + orderId, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'x-admin-secret': adminSecret },
+      body: JSON.stringify({ adminSecret })
+    });
+    const d = await r.json();
+    if (d.success) {
+      toast('✅ Заказ #' + orderId + ' подтверждён! Товар начислен ' + d.userName);
+      // Update UI without reload
+      const card = document.getElementById('order-' + orderId);
+      if (card) {
+        card.querySelector('.order-status').className = 'order-status status-paid';
+        card.querySelector('.order-status').textContent = '✅ Оплачен';
+        card.querySelector('.order-actions')?.remove();
+      }
+      loadStats();
+    } else {
+      toast('❌ Ошибка: ' + (d.error || d.message));
+      btn.disabled = false; btn.textContent = '✅ Подтвердить';
+    }
+  } catch(e) {
+    toast('❌ Ошибка соединения');
+    btn.disabled = false; btn.textContent = '✅ Подтвердить';
+  }
+}
+
+async function cancelOrder(orderId, btn) {
+  if (!confirm('Отклонить заказ #' + orderId + '?')) return;
+  btn.disabled = true;
+  try {
+    const r = await fetch(API + '/api/admin/cancel/' + orderId, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'x-admin-secret': adminSecret },
+      body: JSON.stringify({ adminSecret })
+    });
+    const d = await r.json();
+    if (d.success) {
+      toast('❌ Заказ #' + orderId + ' отклонён');
+      const card = document.getElementById('order-' + orderId);
+      if (card) {
+        card.querySelector('.order-status').className = 'order-status status-cancelled';
+        card.querySelector('.order-status').textContent = '❌ Отклонён';
+        card.querySelector('.order-actions')?.remove();
+      }
+      loadStats();
+    }
+  } catch { toast('❌ Ошибка'); btn.disabled=false; }
+}
+
+function copy(text) {
+  navigator.clipboard?.writeText(text).then(()=>toast('📋 Скопировано: '+text)).catch(()=>toast('📋 '+text));
+}
+
+document.getElementById('secretInp').focus();
+</script>
+</body>
+</html>
